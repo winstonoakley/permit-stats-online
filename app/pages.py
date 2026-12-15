@@ -54,6 +54,7 @@ GUIDE_PAGES = [
     ("/terms", "terms.md"),
 ]
 ZONES_FILE = "zones.md"
+HOME_FILE = "home.md"
 
 # Zone slug -> engine zone name and the label used in links.
 ZONES = [
@@ -457,6 +458,46 @@ def render_zones_index() -> str:
     return page_shell("/zones", body)
 
 
+# ---------------------------------------------------------------- home page
+
+def home_zone_table() -> str:
+    """Median-day predicted odds per zone, easiest first, linking to each
+    zone page. Same figures as the /zones table."""
+    rows = []
+    for slug, zone, label in ZONES:
+        predicted = zone_season(zone, DEFAULT_GROUP_SIZE)["predicted_by_date"]
+        rows.append((_median(predicted.values()), slug, label))
+    rows.sort(key=lambda r: -(r[0] or 0))
+    body = "".join(
+        f'<tr><th><a href="{slug}">{esc(label)}</a></th>'
+        f'<td><span class="odds-pill {odds_class(p)}">{fmt_pct(p)}</span></td></tr>'
+        for p, slug, label in rows
+    )
+    return (
+        '<div class="table-scroll"><table class="month-table home-zone-table"><thead><tr>'
+        f"<th>Zone</th><th>Median-day odds, {PERMIT_YEAR}</th>"
+        "</tr></thead><tbody>" + body + "</tbody></table></div>"
+    )
+
+
+@lru_cache(maxsize=None)
+def render_home_section() -> str:
+    """The guide below the calculator, from content/home.md. Text above the
+    first '##' heading is an editor's note and is not published."""
+    text = _read(HOME_FILE)
+    text = text[text.index("\n## ") + 1:]
+    text = text.replace("{{YEAR}}", str(PERMIT_YEAR))
+    out = to_html(text)
+    out = re.sub(r"<p>\{\{ZONE_TABLE\}\}</p>", lambda m: home_zone_table(), out)
+    if "{{" in out:
+        raise ValueError(f"Unreplaced placeholder in {HOME_FILE}")
+    return '<section class="card prose home-guide" aria-label="Guide">\n' + out + "\n</section>"
+
+
+def home_section_ready() -> bool:
+    return render_home_section.cache_info().currsize > 0
+
+
 def warm_cache() -> None:
     """Render every content page once, so the first visitor after a deploy
     does not wait ~12 s for the zone data. Run in a background thread at
@@ -468,6 +509,7 @@ def warm_cache() -> None:
         for slug, _, _ in ZONES:
             render_zone(slug)
         render_zones_index()
+        render_home_section()
     except Exception as e:  # never take the site down over a cache
         print("Content page warm-up failed:", e, file=sys.stderr)
 

@@ -158,11 +158,28 @@ async def _on_unhandled(request: Request, exc: Exception):
     return JSONResponse({"detail": "Internal Server Error"}, status_code=500)
 
 
-@lru_cache(maxsize=None)
+HOME_SECTION_MARK = "<!-- HOME_GUIDE -->"
+
+
 def _index_html() -> str:
+    """index.html with the guide section below the calculator. The guide's
+    zone table needs the zone data, which warm_cache computes in the
+    background after startup; until then the calculator is served without
+    the guide rather than making the first visitor wait for it."""
+    if pages.home_section_ready():
+        return _index_html_with(pages.render_home_section())
+    return _index_html_with("")
+
+
+@lru_cache(maxsize=2)
+def _index_html_with(home_section: str) -> str:
     """index.html with the shared site header (and its zones menu) from
-    pages.site_header, and versioned links to the shared static files."""
+    pages.site_header, versioned links to the shared static files and the
+    given guide section."""
     page = INDEX_PATH.read_text(encoding="utf-8")
+    if HOME_SECTION_MARK not in page:
+        raise ValueError("index.html has no home guide marker")
+    page = page.replace(HOME_SECTION_MARK, home_section, 1)
     page, n = re.subn(r'<header class="site-header">.*?</header>',
                       lambda m: pages.site_header("/"), page, count=1, flags=re.S)
     if not n:

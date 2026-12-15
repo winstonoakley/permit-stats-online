@@ -4,7 +4,7 @@ Titles are under 60 characters; descriptions under 155. "Enchantments" appears i
 
 | Slug | `<title>` | Meta description |
 |---|---|---|
-| `/` | Enchantments Lottery Odds Calculator | Estimate your odds of winning an Enchantments overnight permit. Enter up to three choices and see predicted and historical odds for every zone and date. |
+| `/` | Enchantments Lottery Odds Calculator (2027) | Estimate your odds of winning a 2027 Enchantments overnight permit. Enter up to three choices and see predicted and historical odds for every zone and date. |
 | `/lottery` | How the Enchantments Lottery Works | Dates, fees, zones, group size rules, how applications are drawn, and what to do if you lose. Plain-language guide to the Enchantments permit lottery. |
 | `/zones` | Enchantments Permit Zones and Odds | The five Enchantments permit zones compared: predicted 2027 odds for the median day, July and September, with a page per zone. |
 | `/zones/core` | Core Zone Permit Odds by Date | Predicted 2027 odds of winning a Core Enchantment Zone permit for every date in the season, plus five years of history. |

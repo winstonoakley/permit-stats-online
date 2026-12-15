@@ -295,3 +295,30 @@ body {
   .prose { padding: 18px 16px; }
   .prose h1 { font-size: 1.6rem; }
 }
+
+/* Home page guide below the calculator */
+.home-guide h2:first-child { margin-top: 0; }
+.home-guide h3 { color: var(--text-main); }
+.home-guide h3 + p { margin-top: 2px; }
+/* index.html styles every table for the calculator's results; undo that
+   here so the guide's table looks like the content pages' tables. */
+.home-guide table { width: auto; background: none; border: 0; border-radius: 0; }
+.home-guide th, .home-guide td {
+  padding: 7px 12px;
+  font-size: 0.92rem;
+  text-align: left;
+  background: none;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+.home-guide.prose tbody tr:nth-child(odd) { background: none; }
+.home-guide tbody th { text-transform: none; letter-spacing: normal; font-weight: 600; }
+.home-guide thead th { font-size: 0.8rem; }
+.home-zone-table th:first-child { padding-right: 36px; }
+.odds-pill {
+  display: inline-block;
+  min-width: 3.2em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-align: center;
+}

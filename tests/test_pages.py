@@ -146,6 +146,19 @@ def test_calculator_links_shared_assets(client):
     page = client.get("/").text
     assert re.search(r'<script src="/static/analytics\.js\?v=\w+"></script>', page)
     assert re.search(r'<link rel="stylesheet" href="/static/site\.css\?v=\w+" />', page)
-    assert "<title>Enchantments Lottery Odds Calculator</title>" in page
+    assert "<title>Enchantments Lottery Odds Calculator (2027)</title>" in page
     # The identity code moved to analytics.js; the page must not define it twice.
     assert "function analyticsIds" not in page
+
+
+def test_home_guide_below_calculator(client):
+    pages.render_home_section()  # what warm_cache does after startup
+    page = client.get("/").text
+    assert "<!-- HOME_GUIDE -->" not in page
+    guide = page.index('class="card prose home-guide"')
+    assert page.index('id="stats-form"') < guide < page.index('class="site-footer"')
+    for slug, _, _ in pages.ZONES:
+        assert f'href="{slug}"' in page[guide:]
+    for href in ("/zones", "/lottery", "/faq", "/methodology"):
+        assert f'href="{href}"' in page[guide:]
+    assert "{{" not in page and "Home page guide" not in page
